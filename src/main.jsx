@@ -1,0 +1,16 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import { ExchangeProvider } from './context/ExchangeContext';
+import './index.css';
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <ExchangeProvider>
+        <App />
+      </ExchangeProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);
