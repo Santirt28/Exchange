@@ -667,3 +667,27 @@ main.container {
     align-items: flex-start;
   }
 }
+
+.history-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.pair-row {
+  align-items: center;
+}
+
+.pair-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+@media (max-width: 800px) {
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+}
