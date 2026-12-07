@@ -1,8 +1,11 @@
-export default function PageHeader({ title, subtitle }) {
+export default function PageHeader({ title, subtitle, children }) {
   return (
     <div className="page-header">
-      <h1>{title}</h1>
-      {subtitle && <p className="muted">{subtitle}</p>}
+      <div>
+        <h1>{title}</h1>
+        {subtitle && <p className="muted">{subtitle}</p>}
+      </div>
+      {children}
     </div>
   );
 }

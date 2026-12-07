@@ -82,8 +82,7 @@ export async function fetchHistory(base, target, days, signal) {
     dates.map((date) => fetchRates(base, signal, date)),
   );
 
-  return results.map((result) => ({
-    date: result.date,
-    value: result.rates[target],
-  }));
+  return results
+    .map((result) => ({ date: result.date, value: result.rates[target] }))
+    .filter((point) => point.value !== undefined);
 }
