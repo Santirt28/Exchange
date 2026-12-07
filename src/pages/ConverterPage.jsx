@@ -16,7 +16,7 @@ import { validateAmount } from '../utils/validate';
 export default function ConverterPage() {
   const [searchParams] = useSearchParams();
   const currencies = useFetch(fetchCurrencies, []);
-  const { addConversion, isFavorite, toggleFavorite } = useExchange();
+  const { addConversion } = useExchange();
 
   const [amount, setAmount] = useState('100');
   const [from, setFrom] = useState(searchParams.get('from') || '');
@@ -147,11 +147,7 @@ export default function ConverterPage() {
           )}
 
           {result && !convertError && (
-            <ConversionResult
-              conversion={result}
-              isFavorite={isFavorite(result.from, result.to)}
-              onToggleFavorite={() => toggleFavorite(result.from, result.to, result.rate)}
-            />
+            <ConversionResult conversion={result} />
           )}
         </section>
 

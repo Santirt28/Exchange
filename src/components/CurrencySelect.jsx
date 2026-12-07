@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { matchesCurrency } from '../utils/currencies';
 
 export default function CurrencySelect({ id, label, value, onChange, currencies }) {
   const [open, setOpen] = useState(false);
@@ -6,15 +7,10 @@ export default function CurrencySelect({ id, label, value, onChange, currencies 
   const [active, setActive] = useState(0);
   const listRef = useRef(null);
 
-  const options = useMemo(() => {
-    const search = query.trim().toLowerCase();
-    return Object.entries(currencies).filter(
-      ([code, name]) =>
-        search === '' ||
-        code.toLowerCase().includes(search) ||
-        name.toLowerCase().includes(search),
-    );
-  }, [currencies, query]);
+  const options = useMemo(
+    () => Object.entries(currencies).filter(([code, name]) => matchesCurrency(code, name, query)),
+    [currencies, query],
+  );
 
   useEffect(() => {
     if (open) listRef.current?.children[active]?.scrollIntoView?.({ block: 'nearest' });

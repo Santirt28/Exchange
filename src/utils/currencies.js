@@ -20,3 +20,12 @@ export function cleanCurrencies(apiNames) {
 
   return result;
 }
+
+export function matchesCurrency(code, name, query) {
+  const search = query.trim().toLowerCase();
+  return (
+    search === '' ||
+    code.toLowerCase().includes(search) ||
+    name.toLowerCase().includes(search)
+  );
+}

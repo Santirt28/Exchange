@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { formatMoney, formatRate } from '../utils/format';
+import FavoriteButton from './FavoriteButton';
 
-export default function ConversionResult({ conversion, isFavorite, onToggleFavorite }) {
+export default function ConversionResult({ conversion }) {
   const { amount, from, to, rate, result, date } = conversion;
 
   return (
@@ -18,10 +19,7 @@ export default function ConversionResult({ conversion, isFavorite, onToggleFavor
       <p className="hint">Rates for {date}</p>
 
       <div className="result-actions">
-        <button type="button" className="btn btn-outline" onClick={onToggleFavorite}>
-          <span className="star">{isFavorite ? '★' : '☆'}</span>
-          {isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-        </button>
+        <FavoriteButton from={from} to={to} rate={rate} />
         <Link to={`/currency/${to}?base=${from}`} className="link">
           View {to} chart →
         </Link>
