@@ -22,7 +22,9 @@ async function getJSON(url, signal) {
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) {
-      throw new Error(`Request failed with status ${response.status}`);
+      const error = new Error(`Request failed with status ${response.status}`);
+      error.status = response.status;
+      throw error;
     }
     return await response.json();
   } catch (error) {
@@ -41,6 +43,8 @@ async function fetchFromApi(date, path, signal) {
       return await getJSON(buildUrl(date, path), signal);
     } catch (error) {
       if (signal?.aborted) throw error;
+      // 404 means the date or currency doesn't exist, so the backup server won't have it either.
+      if (error.status === 404) throw error;
       lastError = error;
     }
   }
@@ -78,11 +82,22 @@ export async function fetchHistory(base, target, days, signal) {
   }
   dates.push('latest');
 
-  const results = await Promise.all(
+  // allSettled: if the API skipped a day, drop that point instead of failing the whole chart.
+  const results = await Promise.allSettled(
     dates.map((date) => fetchRates(base, signal, date)),
   );
 
-  return results
-    .map((result) => ({ date: result.date, value: result.rates[target] }))
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+
+  const points = results
+    .filter((result) => result.status === 'fulfilled')
+    .map(({ value }) => ({ date: value.date, value: value.rates[target] }))
     .filter((point) => point.value !== undefined);
+
+  if (points.length < 2) {
+    const failed = results.find((result) => result.status === 'rejected');
+    throw failed ? failed.reason : new Error('Not enough data for this chart');
+  }
+
+  return points;
 }

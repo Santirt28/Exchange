@@ -1,0 +1,97 @@
+{
+  "project": "Currency Converter",
+  "tool": "Claude",
+  "note": "Prompts are short summaries of what I asked, not the exact text.",
+  "entries": [
+    {
+      "date": "2026-12-06",
+      "commit": "69d0152",
+      "prompt": "Help me plan the project structure and connect a free currency API.",
+      "purpose": "Plan folders and connect the Fawaz Currency API.",
+      "ai_output": "Folder structure (api, hooks, utils), currencyApi.js, the useFetch hook and format/validate helpers.",
+      "kept_changed_rejected": "Kept the folder structure and useFetch. Reviewed each file until I could explain it.",
+      "learned": "How a custom hook can handle loading, error and retry in one place."
+    },
+    {
+      "date": "2026-12-06",
+      "commit": "13407e6",
+      "prompt": "How do I share favorites and history between pages and keep them after a reload?",
+      "purpose": "Shared state with Context + useReducer and persistence.",
+      "ai_output": "ExchangeContext, exchangeReducer and the useExchange hook, saving the state in localStorage.",
+      "kept_changed_rejected": "Kept the reducer design. Checked in the browser that data stays after a reload.",
+      "learned": "How a reducer updates state without changing the old state, and how Context avoids passing props through many levels."
+    },
+    {
+      "date": "2026-12-06",
+      "commit": "534dbe2",
+      "prompt": "Help me set up the routes, navbar and design from my mockups.",
+      "purpose": "Routing, Not Found page, shared state components and styles.",
+      "ai_output": "Routes in App.jsx, Navbar, NotFoundPage, LoadingState/ErrorState/EmptyState and the black and gold CSS.",
+      "kept_changed_rejected": "Kept the routes and shared components. Adjusted the design to match my mockups.",
+      "learned": "How dynamic routes (/currency/:code) and the * route for Not Found work."
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "b0fe4c7",
+      "prompt": "The API is very slow and sometimes doesn't answer. How can I fix it?",
+      "purpose": "Fix the hardest bug: slow API responses.",
+      "ai_output": "A 5-second timeout with AbortController, a backup server, an in-memory cache for the currency list and request cleanup in useEffect.",
+      "kept_changed_rejected": "Kept all of it. Tested with slow and offline network in DevTools.",
+      "learned": "An API can be slow or fail, so the app must handle it. Caching avoids downloading the same data twice."
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "db794ab",
+      "prompt": "Add favorites to the Rates page.",
+      "purpose": "Rates page with base currency, filter and favorites.",
+      "ai_output": "Because my prompt was not clear, it created many unnecessary files with repeated code.",
+      "kept_changed_rejected": "CORRECTION: I rejected the extra files and turned the repeated code into one reusable component, FavoriteButton, used in the converter, rates and detail pages.",
+      "learned": "A clear prompt matters. AI output must be reviewed, not accepted as it is."
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "2258774",
+      "prompt": "How can I show how a currency changed over time without a chart library?",
+      "purpose": "Currency detail page with stats and a line chart.",
+      "ai_output": "LineChart in SVG, StatCard, stats.js and the 30 day / 90 day / 1 year buttons.",
+      "kept_changed_rejected": "Kept the SVG chart. Checked every range in the browser.",
+      "learned": "How to draw a chart with SVG and calculate change, high and low as derived values."
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "bbbc6a6",
+      "prompt": "Help me build the History page with a table and a clear button.",
+      "purpose": "History page, removing favorites and clearing history.",
+      "ai_output": "HistoryPage with the conversions table, most used pair and clear button.",
+      "kept_changed_rejected": "Kept it. Checked that clear history and removing favorites work.",
+      "learned": "How to use reducer actions from any page through the custom hook."
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "2ac55ff",
+      "prompt": "Help me write tests for the reducer, utils, pages and routing.",
+      "purpose": "Automated tests with Vitest and React Testing Library.",
+      "ai_output": "13 tests with a mocked API, plus setup.js and helpers.jsx.",
+      "kept_changed_rejected": "Kept them. Ran npm test and all 13 pass.",
+      "learned": "Mocking the API makes tests give the same result every time, without internet."
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "bug fix",
+      "prompt": "Fix these bugs (screenshot of the console: 404 and CORS errors on the currency detail page).",
+      "purpose": "Fix the currency chart failing when the API is missing a day.",
+      "ai_output": "Found that the API skipped 2026-12-03 on both servers. Changed fetchHistory to use Promise.allSettled and skip missing days, stopped retrying 404s on the backup server, and added 2 tests.",
+      "kept_changed_rejected": "Kept it. Checked the detail page in the browser and ran npm test (15 passing).",
+      "learned": "Promise.all fails if one request fails; Promise.allSettled lets the app keep the results that worked."
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "README",
+      "prompt": "Fix the errors in my README and check it against the project requirements.",
+      "purpose": "Documentation.",
+      "ai_output": "Corrected README with features, tradeoffs, checklist and this log.",
+      "kept_changed_rejected": "Reviewed the text and completed the manual checklist myself.",
+      "learned": "How to explain the decisions and tradeoffs of my project."
+    }
+  ]
+}
