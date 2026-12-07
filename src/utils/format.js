@@ -23,3 +23,12 @@ export function daysAgo(days) {
   date.setUTCDate(date.getUTCDate() - days);
   return date.toISOString().slice(0, 10);
 }
+
+export function formatAmountInput(raw) {
+  const match = /^(-?)(\d*)(\.\d*)?$/.exec(raw);
+  if (!match) return raw;
+
+  const [, sign, integer, decimals = ''] = match;
+  const withCommas = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return sign + withCommas + decimals;
+}

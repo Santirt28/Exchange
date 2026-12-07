@@ -5,7 +5,7 @@ export const initialState = {
 
 const MAX_HISTORY = 50;
 
-function samePair(item, from, to) {
+export function samePair(item, from, to) {
   return item.from === from && item.to === to;
 }
 
@@ -32,20 +32,11 @@ export function exchangeReducer(state, action) {
       };
     }
 
-    case 'REMOVE_FAVORITE': {
-      const { from, to } = action.payload;
-      return {
-        ...state,
-        favorites: state.favorites.filter((fav) => !samePair(fav, from, to)),
-      };
-    }
-
     default:
       return state;
   }
 }
 
-// Derived value: the pair converted the most times, like "USD → COP".
 export function getMostUsedPair(history) {
   if (history.length === 0) return null;
 

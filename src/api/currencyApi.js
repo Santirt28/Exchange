@@ -1,32 +1,65 @@
 import { cleanCurrencies } from '../utils/currencies';
 import { daysAgo } from '../utils/format';
 
-// Free API, no key needed: https://github.com/fawazahmed0/exchange-api
-const BASE_URL = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api';
+const SERVERS = [
+  (date, path) => `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/${path}`,
+  (date, path) => `https://${date}.currency-api.pages.dev/v1/${path}`,
+];
 
-// date is 'latest' or 'YYYY-MM-DD'
-function buildUrl(date, path) {
-  return `${BASE_URL}@${date}/v1/${path}`;
-}
+const TIMEOUT_MS = 5000;
 
-export async function getJSON(url, signal) {
-  const response = await fetch(url, { signal });
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
+async function getJSON(url, signal) {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, TIMEOUT_MS);
+
+  const cancel = () => controller.abort();
+  signal?.addEventListener('abort', cancel);
+
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+    return await response.json();
+  } catch (error) {
+    if (timedOut) throw new Error('The server took too long to answer');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
   }
-  return response.json();
 }
 
-// Returns { USD: 'US Dollar', EUR: 'Euro', COP: 'Colombian Peso', ... }
+async function fetchFromApi(date, path, signal) {
+  let lastError;
+  for (const buildUrl of SERVERS) {
+    try {
+      return await getJSON(buildUrl(date, path), signal);
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+let cachedCurrencies = null;
+
 export async function fetchCurrencies(signal) {
-  const names = await getJSON(buildUrl('latest', 'currencies.json'), signal);
-  return cleanCurrencies(names);
+  if (cachedCurrencies) return cachedCurrencies;
+
+  const names = await fetchFromApi('latest', 'currencies.json', signal);
+  cachedCurrencies = cleanCurrencies(names);
+  return cachedCurrencies;
 }
 
-// Returns { date: '2026-12-06', rates: { EUR: 0.92, COP: 3513.79, ... } }
 export async function fetchRates(base, signal, date = 'latest') {
   const code = base.toLowerCase();
-  const data = await getJSON(buildUrl(date, `currencies/${code}.json`), signal);
+  const data = await fetchFromApi(date, `currencies/${code}.json`, signal);
 
   const rates = {};
   Object.entries(data[code]).forEach(([target, rate]) => {
@@ -36,9 +69,7 @@ export async function fetchRates(base, signal, date = 'latest') {
   return { date: data.date, rates };
 }
 
-// The API gives one day per request, so we ask for a few days spread
-// across the range and use them as the points of the chart.
-export const HISTORY_POINTS = 15;
+const HISTORY_POINTS = 15;
 
 export async function fetchHistory(base, target, days, signal) {
   const dates = [];
