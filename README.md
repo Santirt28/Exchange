@@ -2,6 +2,8 @@
 
 A React app to convert between 150+ world currencies, check today's exchange rates, see how a currency moved over time, and save favorites and conversion history.
 
+**Live demo:** https://santirt28.github.io/Exchange/
+
 Rates come from the free [Fawaz Currency API](https://github.com/fawazahmed0/exchange-api) (no API key needed). I chose it because it covers almost every currency in the world.
 
 ## Features
